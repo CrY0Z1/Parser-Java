@@ -1,0 +1,72 @@
+@startuml
+title Алгоритм разбора математического выражения
+
+start
+
+:Получить строку выражения;
+:Создать Parser;
+:Вызвать parse();
+
+:Вызвать parseExpression();
+
+partition "Рекурсивный разбор" {
+
+    :Вызвать parseTerm();
+    :Вызвать parseUnary();
+
+    if (Текущий символ - ?) then (Да)
+        :Пропустить минус;
+        :Рекурсивно вызвать parseUnary();
+        :Создать NegateExpression;
+    else (Нет)
+
+        if (Текущее значение - число?) then (Да)
+            :Создать NumberExpression;
+        else (Нет)
+
+            if (Текущий символ - открывающая скобка?) then (Да)
+                :Вызвать parseExpression();
+                if (Есть закрывающая скобка?) then (Да)
+                    :Вернуть подвыражение;
+                else (Нет)
+                    :Ошибка скобок;
+                    stop
+                endif
+            else (Нет)
+                :Ошибка разбора;
+                stop
+            endif
+
+        endif
+    endif
+
+    repeat
+        :Проверить следующий оператор;
+        if (Оператор * или /?) then (Да)
+            :Создать MultiplyExpression\nили DivideExpression;
+        else (Нет)
+            break
+        endif
+    repeat while (Продолжить?) is (Да)
+
+    repeat
+        :Проверить следующий оператор;
+        if (Оператор + или -?) then (Да)
+            :Создать PlusExpression\nили MinusExpression;
+        else (Нет)
+            break
+        endif
+    repeat while (Продолжить?) is (Да)
+}
+
+:Получить дерево Expression;
+
+if (Вся строка разобрана?) then (Да)
+    :Вызвать calculate();
+    :Вывести результат;
+else (Нет)
+    :Ошибка: лишние символы;
+endif
+
+stop
+@enduml
