@@ -10,7 +10,7 @@ public class Parser {
 
     private Expression parseExpression() {
         //return parseTerm();
-        return  parsePrimary();
+        return parseUnary();
     }
 
     private Expression parseTerm() {
@@ -18,11 +18,32 @@ public class Parser {
     }
 
     private Expression parseUnary() {
-        return null;
+        skipWhiteSpace();
+        if (position < input.length() && input.charAt(position) == '-') {
+            position++;
+            return new NegateExpression(parseUnary());
+        } else
+            //return parseTerm
+            return parsePrimary();
     }
 
     private Expression parsePrimary() {
+        skipWhiteSpace();
+
+        if (position < input.length() && input.charAt(position) == '(') {
+            position++;
+            Expression expression = parseExpression();
+            skipWhiteSpace();
+            if (position < input.length() && input.charAt(position) == ')') {
+                position++;
+                return expression;
+            } else {
+                throw new IllegalArgumentException("Ожидается ')'");
+            }
+        }
+
         int number = 0;
+        int startPosition = position;
 
         while (position < input.length() &&
                 Character.isDigit(input.charAt(position))) {
@@ -32,10 +53,14 @@ public class Parser {
             position++;
         }
 
+        if (position == startPosition) {
+            throw new IllegalArgumentException("Ожидалось число");
+        }
+
         return new NumberExpression(number);
     }
 
-    private void skipWhitespace() {
+    private void skipWhiteSpace() {
         while (position < input.length()
                 && Character.isWhitespace(input.charAt(position))) {
             position++;
