@@ -9,12 +9,57 @@ public class Parser {
     }
 
     private Expression parseExpression() {
-        //return parseTerm();
-        return parseUnary();
+        skipWhiteSpace();
+
+        Expression expressionLeft = parseTerm();
+
+        while (true) {
+            skipWhiteSpace();
+
+            if (position >= input.length()) {
+                break;
+            }
+
+            if (input.charAt(position) == '+') {
+                position++;
+                Expression expressionRight = parseTerm();
+                expressionLeft = new PlusExpression(expressionLeft, expressionRight);
+            } else if (input.charAt(position) == '-') {
+                position++;
+                Expression expressionRight = parseTerm();
+                expressionLeft = new MinusExpression(expressionLeft, expressionRight);
+            } else {
+                break;
+            }
+        }
+        return expressionLeft;
     }
 
     private Expression parseTerm() {
-        return null;
+        skipWhiteSpace();
+
+        Expression expressionLeft = parseUnary();
+
+        while (true) {
+            skipWhiteSpace();
+
+            if (position >= input.length()) {
+                break;
+            }
+
+            if (input.charAt(position) == '*') {
+                position++;
+                Expression expressionRight = parseUnary();
+                expressionLeft = new MultiplyExpression(expressionLeft, expressionRight);
+            } else if (input.charAt(position) == '/') {
+                position++;
+                Expression expressionRight = parseUnary();
+                expressionLeft = new DivideExpression(expressionLeft, expressionRight);
+            } else {
+                break;
+            }
+        }
+        return expressionLeft;
     }
 
     private Expression parseUnary() {
@@ -23,7 +68,6 @@ public class Parser {
             position++;
             return new NegateExpression(parseUnary());
         } else
-            //return parseTerm
             return parsePrimary();
     }
 
